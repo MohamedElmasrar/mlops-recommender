@@ -12,12 +12,16 @@ import os
 import pickle
 import json
 
+from pathlib import Path
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+root = Path(__file__).resolve().parent.parent.parent
+
 
 def load_config():
-    with open("configs/config.yaml") as f:
+    with open(root / "configs/config.yaml") as f:
         return yaml.safe_load(f)
 
 
@@ -49,12 +53,12 @@ def train(config: dict):
 
     os.makedirs("models", exist_ok=True)
 
-    with open("models/recommender.pkl", "wb") as f:
+    with open(root / "models/recommender.pkl", "wb") as f:
         pickle.dump(movie_means, f)
 
     metrics = {"rmse": float(rmse)}
 
-    with open("models/metrics.json", "w") as f:
+    with open(root / "models/metrics.json", "w") as f:
         json.dump(metrics, f, indent=2)
 
     return rmse, movie_means
@@ -66,7 +70,7 @@ if __name__ == "__main__":
 
     with mlflow.start_run(run_name="baseline-mean"):
         config = load_config()
-        
+
     if "model" in config:
         mlflow.log_params(config["model"])
 

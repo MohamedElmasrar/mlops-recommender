@@ -1,12 +1,15 @@
 import pandas as pd
 import yaml
 import logging
+from pathlib import Path
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+root = Path(__file__).resolve().parent.parent.parent
 
-def load_config(config_path: str = "configs/config.yml") -> dict:
+
+def load_config(config_path: str = root / "configs/config.yaml") -> dict:
     with open(config_path) as f:
         return yaml.safe_load(f)
 
@@ -15,7 +18,7 @@ def load_ratings(config: dict) -> pd.DataFrame:
     logger.info("Chargement des donnees...")
 
     df = pd.read_csv(
-        "data/arw/ml-1m/ratings.dat",
+        root / "data/raw/ml-1m/ratings.dat",
         sep="::",
         names=["user_id", "movie_id", "rating", "timestamp"],
         engine="python",
